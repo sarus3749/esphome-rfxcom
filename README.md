@@ -18,9 +18,16 @@ esphome run rfxcom-gateway.yaml
 ```
 
 ## Home Assistant
-Intégration **RFXCOM** > connexion réseau, hôte = IP de l'ESP32, port `6638`.
+Intégration **RFXCOM** > connexion réseau, hôte = IP de l'ESP32, port `6638`. Un seul client TCP à la fois.
 
-## À vérifier (non testé)
-- Type `ft23xx` et options `usb_uart` : voir https://esphome.io/components/usb_uart/
-- Compatibilité de `stream_server` (oxan) avec un canal `usb_uart`.
-- Repli si le FTDI n'est pas géré : UART câblé sur la carte du RFXCOM (38400 8N1), en remplaçant `usb_uart` par `uart`.
+## Vérifications faites
+Contrôlé dans le code source d'ESPHome et avec `esphome config` (2026.11.1) :
+- `usb_uart` gère le FTDI : types `FT232` (0x0403:0x6001, 1 canal), `FT2232`, `FT4232`. Le RFXtrx est un FT232, donc le VID/PID par défaut convient. Le driver est `ft23xx.cpp`.
+- Seuls les ESP32-S2, S3, P4 (et variantes récentes) ont l'USB hôte.
+- `uart_tcp` (role `server`) est un composant natif ESPHome et accepte un canal `usb_uart` comme `uart_id`. Le composant externe `stream_server` n'est donc plus nécessaire.
+- La configuration est valide (`esphome config`).
+
+## Non vérifié
+- Compilation du firmware (réseau de la session bloqué) et test sur le matériel réel.
+- Alimentation : le port OTG de la carte peut ne pas fournir de 5 V au RFXCOM (voir Branchement).
+- Si le RFXCOM n'est pas détecté, passer le logger en `DEBUG` pour voir l'énumération USB. Repli : UART câblé sur la carte du RFXCOM (38400 8N1), en remplaçant `usb_uart` par `uart`.

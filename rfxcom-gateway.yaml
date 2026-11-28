@@ -1,6 +1,10 @@
 # Passerelle RFXCOM (USB) -> TCP, sur ESP32-S3 (ESP32-S3-DevKitC-1)
+#
 # Branchez le RFXCOM sur le port USB "OTG" (pas le port UART) de la carte.
-# NON TESTE : vérifier le type de puce dans la doc usb_uart (ft23xx).
+# Le RFXtrx contient une puce FTDI FT232 (VID 0x0403 / PID 0x6001),
+# lue par usb_uart (type FT232) puis exposée en TCP par uart_tcp.
+#
+# Home Assistant > RFXCOM > connexion réseau : hôte = IP de l'ESP32, port 6638.
 
 substitutions:
   name: rfxcom-gateway
@@ -42,27 +46,32 @@ usb_host:
 
 usb_uart:
   - id: usb_rfxcom
-    type: ft23xx        # à confirmer dans la doc (FT232 = VID 0x0403 PID 0x6001)
-    vid: 0x0403
-    pid: 0x6001
+    type: ft232            # VID 0x0403, PID 0x6001 par défaut
     channels:
-      - id: rfxcom_channel
-        baud_rate: 38400
+      - id: rfxcom_uart
+        baud_rate: 38400   # RFXtrx : 38400 bauds, 8N1
         data_bits: 8
         parity: NONE
         stop_bits: 1
+        buffer_size: 1024
 
-# --- Pont série <-> TCP (équivalent ser2net) ---
-external_components:
-  - source: github://oxan/esphome-stream-server
-
-stream_server:
-  uart_id: rfxcom_channel
-  port: ${tcp_port}
+# --- Pont UART <-> TCP (équivalent ser2net) ---
+uart_tcp:
+  - id: rfxcom_bridge
+    uart_id: rfxcom_uart
+    role: server
+    port: ${tcp_port}
 
 binary_sensor:
   - platform: status
-    name: "${friendly_name} Status"
-  - platform: stream_server
+    name: "Status"
+  - platform: uart_tcp
+    uart_tcp_id: rfxcom_bridge
     connected:
-      name: "${friendly_name} client connecté"
+      name: "Client connecté"
+
+sensor:
+  - platform: uart_tcp
+    uart_tcp_id: rfxcom_bridge
+    disconnects:
+      name: "Déconnexions client"

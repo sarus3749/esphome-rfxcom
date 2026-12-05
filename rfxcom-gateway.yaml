@@ -30,6 +30,10 @@ esp32:
 
 logger:
   level: INFO
+  # Sur l'ESP32-S3 le logger utilise par défaut USB_SERIAL_JTAG, qui partage le
+  # contrôleur USB interne avec le mode hôte : le RFXCOM ne serait jamais vu.
+  # UART0 = port « UART » de la carte (convertisseur USB-série).
+  hardware_uart: UART0
 
 api:
   encryption:

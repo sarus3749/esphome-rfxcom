@@ -28,6 +28,8 @@ Firmware ESPHome qui transforme un **RFXCOM RFXtrx433E** branché en USB en pass
 
 En mode hôte, le port OTG de la carte ne fournit pas forcément le 5 V au RFXCOM. Si le RFXCOM n'est pas détecté, l'alimenter par la broche `5V` de la carte ou par un hub USB alimenté, et passer le `logger` en `DEBUG` pour voir l'énumération USB.
 
+Le modèle envoie les logs sur l'`UART0` (port « UART ») et non sur `USB_SERIAL_JTAG`, qui partage le contrôleur USB interne de l'ESP32-S3 avec le mode hôte. Les logs restent disponibles en WiFi.
+
 ## Installation
 
 ### 1. Les secrets

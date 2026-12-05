@@ -1,6 +1,6 @@
 # Passerelle RFXCOM USB → TCP → Home Assistant (ESPHome)
 
-Firmware ESPHome qui transforme un **RFXCOM RFXtrx433E** branché en USB en passerelle réseau, avec un **ESP32-S3 (ESP32-S3-DevKitC-1)**. L'ESP32-S3 est hôte USB : il lit la puce FTDI du RFXCOM et expose le flux sur le réseau (équivalent de `ser2net`). L'intégration **RFXCOM** de Home Assistant s'y connecte en TCP, sans que le RFXCOM soit branché sur le serveur.
+Firmware ESPHome qui transforme un **RFXCOM RFXtrx433XL** branché en USB en passerelle réseau, avec un **ESP32-S3 (ESP32-S3-DevKitC-1)**. L'ESP32-S3 est hôte USB : il lit la puce FTDI du RFXCOM et expose le flux sur le réseau (équivalent de `ser2net`). L'intégration **RFXCOM** de Home Assistant s'y connecte en TCP, sans que le RFXCOM soit branché sur le serveur.
 
 ![ESPHome](https://img.shields.io/badge/ESPHome-2026.11-000?logo=esphome)
 ![Carte](https://img.shields.io/badge/carte-ESP32--S3--DevKitC--1-blue)
@@ -16,7 +16,7 @@ Firmware ESPHome qui transforme un **RFXCOM RFXtrx433E** branché en USB en pass
 ## Matériel
 
 - **ESP32-S3-DevKitC-1** (ESP32-S3-WROOM-1), avec ses deux ports USB-C. Seuls les ESP32-S2, S3 et P4 sont hôtes USB : un ESP32 classique ne convient pas.
-- **RFXCOM RFXtrx433E** (puce FTDI FT231X, VID `0x0403` / PID `0x6015`).
+- **RFXCOM RFXtrx433XL** (puce FTDI FT231X, VID `0x0403` / PID `0x6015`). Testé sur le 433XL ; le 433E devrait convenir.
 - Un adaptateur **USB-C (OTG) vers USB-A femelle**.
 
 ## Câblage
@@ -26,7 +26,7 @@ Firmware ESPHome qui transforme un **RFXCOM RFXtrx433E** branché en USB en pass
 | **UART** (convertisseur USB-série) | alimentation 5 V et flash |
 | **USB** (OTG) | le RFXCOM, via l'adaptateur OTG |
 
-En mode hôte, le port OTG de la carte ne fournit pas forcément le 5 V au RFXCOM. Si le RFXCOM n'est pas détecté, l'alimenter par la broche `5V` de la carte ou par un hub USB alimenté, et passer le `logger` en `DEBUG` pour voir l'énumération USB.
+En mode hôte, le port OTG de la carte ne fournit pas le 5 V au RFXCOM tant que le pad **`USB-OTG`** (au dos de la carte, près du port « USB ») n'est pas fermé à la soudure. Sans cela, le RFXCOM n'est pas alimenté et rien n'apparaît dans les logs. Autres solutions : le 5 V depuis la broche `5V`, ou un hub USB alimenté. Passer le `logger` en `DEBUG` pour voir l'énumération USB (`New device`).
 
 Le modèle envoie les logs sur l'`UART0` (port « UART ») et non sur `USB_SERIAL_JTAG`, qui partage le contrôleur USB interne de l'ESP32-S3 avec le mode hôte. Les logs restent disponibles en WiFi.
 
@@ -94,7 +94,16 @@ L'appareil ESPHome expose aussi, en diagnostic : *Statut*, *Client connecté*, *
 
 ## État
 
-Config validée avec `esphome config` (2026.11.1) et type `FT232` confirmé dans le code source d'ESPHome. **Pas encore testé sur le matériel réel** : à confirmer avec le RFXCOM branché (détection USB, alimentation, connexion de l'intégration).
+Testé sur **ESP32-S3-DevKitC-1 (clone) + RFXtrx433XL**, ESPHome 2026.11.2, Home Assistant :
+- le RFXCOM est détecté en USB hôte (`FT231X`, VID `0x0403` / PID `0x6015`) ;
+- l'intégration RFXCOM se connecte en réseau et crée les appareils ;
+- la réception fonctionne (une sonnette AC déclenche son automatisation).
+
+À noter :
+- **Le PID est `0x6015` (FT231X)**, pas `0x6001` : c'est le défaut de `type: ft232` qui est surchargé dans le modèle.
+- **Alimentation** : il faut fermer le pad `USB-OTG` au dos de la carte (voir Câblage).
+- **Logger** : il est déplacé sur `UART0`, car `USB_SERIAL_JTAG` (défaut de l'ESP32-S3) entre en conflit avec l'USB hôte.
+- L'émission (commande des volets) n'est pas encore validée ici.
 
 ## Licence
 

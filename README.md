@@ -21,6 +21,10 @@ Firmware ESPHome qui transforme un **RFXCOM RFXtrx433XL** branché en USB en pas
 
 ## Câblage
 
+![Schéma de câblage ESP32-S3 ↔ RFXCOM](docs/schema-cablage-esp32s3-rfxcom.svg)
+
+(version PNG : [`docs/schema-cablage-esp32s3-rfxcom.png`](docs/schema-cablage-esp32s3-rfxcom.png))
+
 | Port de la carte | Usage |
 |---|---|
 | **UART** (convertisseur USB-série) | alimentation 5 V et flash |

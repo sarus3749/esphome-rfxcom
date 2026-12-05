@@ -1,0 +1,13 @@
+# Passerelle RFXCOM : seules les substitutions sont propres à votre installation.
+# La configuration complète vient du dépôt GitHub.
+substitutions:
+  name: rfxcom-gateway          # nom réseau (minuscules, tirets)
+  friendly_name: RFXCOM Gateway # nom de l'appareil dans Home Assistant
+  tcp_port: "6638"              # port TCP à indiquer dans l'intégration RFXCOM
+
+packages:
+  rfxcom:
+    url: https://github.com/sarus3749/esphome-rfxcom
+    ref: main
+    files: [rfxcom-gateway.yaml]
+    refresh: always   # sinon ESPHome garde la configuration en cache 24 h

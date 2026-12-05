@@ -97,13 +97,13 @@ L'appareil ESPHome expose aussi, en diagnostic : *Statut*, *Client connecté*, *
 Testé sur **ESP32-S3-DevKitC-1 (clone) + RFXtrx433XL**, ESPHome 2026.11.2, Home Assistant :
 - le RFXCOM est détecté en USB hôte (`FT231X`, VID `0x0403` / PID `0x6015`) ;
 - l'intégration RFXCOM se connecte en réseau et crée les appareils ;
-- la réception fonctionne (une sonnette AC déclenche son automatisation).
+- la réception fonctionne (une sonnette AC déclenche son automatisation) ;
+- l'émission fonctionne (des volets AC se commandent depuis Home Assistant).
 
 À noter :
 - **Le PID est `0x6015` (FT231X)**, pas `0x6001` : c'est le défaut de `type: ft232` qui est surchargé dans le modèle.
 - **Alimentation** : il faut fermer le pad `USB-OTG` au dos de la carte (voir Câblage).
 - **Logger** : il est déplacé sur `UART0`, car `USB_SERIAL_JTAG` (défaut de l'ESP32-S3) entre en conflit avec l'USB hôte.
-- L'émission (commande des volets) n'est pas encore validée ici.
 
 ## Licence
 

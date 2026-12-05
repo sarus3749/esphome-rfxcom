@@ -2,7 +2,7 @@
 #  Passerelle RFXCOM (USB) -> TCP, sur ESP32-S3
 #
 #  Matériel : ESP32-S3-DevKitC-1 (ESP32-S3-WROOM-1) + RFXCOM RFXtrx433E
-#             (puce FTDI FT232, VID 0x0403 / PID 0x6001)
+#             (puce FTDI FT231X, VID 0x0403 / PID 0x6015)
 #
 #  Le RFXCOM se branche sur le port USB « OTG » de la carte (pas le port
 #  « UART », qui sert à flasher). usb_uart lit le FT232 en 38400 bauds 8N1,
@@ -59,7 +59,9 @@ usb_host:
 
 usb_uart:
   - id: usb_rfxcom
-    type: ft232            # VID 0x0403, PID 0x6001 par défaut
+    type: ft232            # famille FT23xx ; le RFXtrx est un FT231X
+    vid: 0x0403
+    pid: 0x6015            # FT231X (le FT232R serait 0x6001)
     channels:
       - id: rfxcom_uart
         baud_rate: 38400   # RFXtrx : 38400 bauds, 8N1

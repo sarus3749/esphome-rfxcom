@@ -16,7 +16,7 @@ Firmware ESPHome qui transforme un **RFXCOM RFXtrx433E** branché en USB en pass
 ## Matériel
 
 - **ESP32-S3-DevKitC-1** (ESP32-S3-WROOM-1), avec ses deux ports USB-C. Seuls les ESP32-S2, S3 et P4 sont hôtes USB : un ESP32 classique ne convient pas.
-- **RFXCOM RFXtrx433E** (puce FTDI FT232, VID `0x0403` / PID `0x6001`).
+- **RFXCOM RFXtrx433E** (puce FTDI FT231X, VID `0x0403` / PID `0x6015`).
 - Un adaptateur **USB-C (OTG) vers USB-A femelle**.
 
 ## Câblage
@@ -82,7 +82,7 @@ L'appareil ESPHome expose aussi, en diagnostic : *Statut*, *Client connecté*, *
 
 ## Comment ça marche
 
-`usb_uart` énumère le FT232 du RFXCOM et le configure en 38400 bauds 8N1. `uart_tcp` (rôle `server`) ouvre le port TCP et relaie les octets dans les deux sens, comme `ser2net`.
+`usb_uart` énumère le FT231X du RFXCOM et le configure en 38400 bauds 8N1. `uart_tcp` (rôle `server`) ouvre le port TCP et relaie les octets dans les deux sens, comme `ser2net`.
 
 ## Fichiers
 
